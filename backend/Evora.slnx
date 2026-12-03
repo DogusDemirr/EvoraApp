@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Evora.API/Evora.API.csproj" />
+    <Project Path="src/Evora.Application/Evora.Application.csproj" />
+    <Project Path="src/Evora.Domain/Evora.Domain.csproj" />
+    <Project Path="src/Evora.Infrastructure/Evora.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Evora.API.Tests/Evora.API.Tests.csproj" />
+    <Project Path="tests/Evora.Auth.IntegrationTests/Evora.Auth.IntegrationTests.csproj" />
+    <Project Path="tests/Evora.Auth.UnitTests/Evora.Auth.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Evora.Database/Evora.Database.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,51 @@
+name: EVORA CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: backend/**/packages.lock.json
+      - run: dotnet restore backend/Evora.slnx --locked-mode
+      - run: dotnet build backend/Evora.slnx --no-restore --configuration Release
+      - name: Configure isolated development SQL credentials
+        shell: bash
+        run: |
+          sql_password="EvoraCI!$(openssl rand -hex 32)"
+          echo "::add-mask::$sql_password"
+          echo "MSSQL_SA_PASSWORD=$sql_password" >> "$GITHUB_ENV"
+          echo "ConnectionStrings__Evora=Server=127.0.0.1,14333;Database=Evora;User Id=sa;Password=$sql_password;Encrypt=True;TrustServerCertificate=True;Connect Timeout=5" >> "$GITHUB_ENV"
+          echo "EVORA_AUTH_TEST_CONNECTION=Server=127.0.0.1,14333;Database=Evora;User Id=sa;Password=$sql_password;Encrypt=True;TrustServerCertificate=True;Connect Timeout=5" >> "$GITHUB_ENV"
+      - run: docker compose up -d --wait --wait-timeout 180 sqlserver
+      - run: dotnet run --project backend/tools/Evora.Database --no-build --configuration Release -- apply
+      - run: dotnet test --solution backend/Evora.slnx --no-build --configuration Release
+      - name: Stop only the CI EVORA SQL service
+        if: always()
+        run: docker compose stop sqlserver
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24.22.0
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Critical auth lifecycle and navigation regressions
+        timeout-minutes: 5
+        run: npm run test:auth-regression
+      - run: npm test -- --ci --coverage

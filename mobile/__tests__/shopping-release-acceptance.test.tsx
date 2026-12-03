@@ -1,0 +1,35 @@
+import { screen, waitFor } from 'expo-router/testing-library';
+import { fireEvent, userEvent } from '@testing-library/react-native';
+import { renderReadyRouter, appRoutes } from './router-fixture';
+import { authenticated } from './auth-fixture';
+import { listId, shoppingItems, shoppingLists, shoppingCalls } from './shopping-fixture';
+import { shoppingCopy as c } from '../src/shopping/copy';
+beforeEach(async () => { await authenticated(); });
+it('409 reload preserves the draft and exposes the fetched server record for review before resubmission', async () => {
+  await renderReadyRouter(appRoutes, { initialUrl: `/list/${listId}` });
+  await userEvent.press(screen.getByRole('button', { name: 'Süt: Düzenle' }));
+  await fireEvent.changeText(screen.getAllByLabelText(c.product).at(-1)!, 'Benim taslağım');
+  shoppingItems[0].name = 'Sunucudaki yeni ürün'; shoppingItems[0].note = 'Sunucudaki not'; shoppingItems[0].quantity = 2.5;
+  shoppingItems[0].concurrencyToken = 'AAAAAAAABBB='; shoppingLists[0].concurrencyToken = 'AAAAAAAACCC=';
+  await userEvent.press(screen.getByRole('button', { name: c.save }));
+  expect((await screen.findAllByText(c.conflict))[0]).toBeOnTheScreen();
+  await userEvent.press(screen.getAllByRole('button', { name: c.reload }).at(-1)!);
+  await waitFor(() => expect(screen.getByRole('button', { name: c.save })).toBeEnabled());
+  expect(screen.getAllByLabelText(c.product).at(-1)).toHaveDisplayValue('Benim taslağım');
+  expect(screen.getByLabelText('Sunucudaki kayıt · son yükleme')).toHaveTextContent(/Sunucudaki yeni ürün/);
+  expect(screen.getByLabelText('Sunucudaki kayıt · son yükleme')).toHaveTextContent(/Sunucudaki not/);
+});
+it('list conflict review shows server description while keeping the draft and requiring an explicit next save', async () => {
+  await renderReadyRouter(appRoutes, { initialUrl: `/list/${listId}` });
+  await userEvent.press(screen.getByRole('button', { name: c.editList }));
+  await fireEvent.changeText(screen.getByLabelText(c.name), 'Benim liste taslağım');
+  Object.assign(shoppingLists[0], { name: 'Sunucudaki liste', description: 'Yeni sunucu açıklaması', concurrencyToken: 'AAAAAAAABBB=' });
+  await userEvent.press(screen.getByRole('button', { name: c.save }));
+  expect((await screen.findAllByText(c.conflict))[0]).toBeOnTheScreen();
+  await userEvent.press(screen.getAllByRole('button', { name: c.reload }).at(-1)!);
+  await waitFor(() => expect(screen.getByRole('button', { name: c.save })).toBeEnabled());
+  expect(screen.getByLabelText(c.name)).toHaveDisplayValue('Benim liste taslağım');
+  expect(screen.getByLabelText(c.serverRecord)).toHaveTextContent(/Yeni sunucu açıklaması/);
+  expect(shoppingLists[0].name).toBe('Sunucudaki liste');
+  expect(shoppingCalls.filter(call => call.method === 'put')).toHaveLength(1);
+});

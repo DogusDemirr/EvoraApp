@@ -1,0 +1,10 @@
+import { z } from 'zod';
+const version = z.string().regex(/^[A-Za-z0-9+/]{11}=$/);
+const common = { id: z.string().uuid(), name: z.string(), createdByUserId: z.string().uuid(), createdAtUtc: z.string(), updatedAtUtc: z.string(), concurrencyToken: version };
+export const listSchema = z.object({ ...common, householdId: z.string().uuid(), description: z.string().nullable(), isArchived: z.boolean() });
+export const itemSchema = z.object({ ...common, shoppingListId: z.string().uuid(), quantity: z.number().positive(), unit: z.string().nullable(), note: z.string().nullable(), isCompleted: z.boolean(), completedByUserId: z.string().uuid().nullable(), completedAtUtc: z.string().nullable() });
+export const pageSchema = <T extends z.ZodType>(item: T) => z.object({ items: z.array(item), page: z.number().int().positive(), pageSize: z.number().int().min(1).max(100), totalCount: z.number().int().nonnegative() });
+export type ShoppingList = z.infer<typeof listSchema>;
+export type ShoppingItem = z.infer<typeof itemSchema>;
+export type ListInput = { name: string; description: string | null };
+export type ItemInput = { name: string; quantity: number; unit: string | null; note: string | null };

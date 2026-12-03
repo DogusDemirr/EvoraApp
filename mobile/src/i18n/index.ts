@@ -1,0 +1,11 @@
+import { catalog, resources } from './runtime';
+import { common } from './tr';
+import type { Locale } from './types';
+export type { Locale } from './types';
+export { useLocale, uxCopy, uiMessage, uiText, localeTag, formatNumber, formatDateTime } from './runtime';
+export const tr = common;
+export type TranslationKey = keyof typeof common;
+export type Messages = { [K in TranslationKey]: string };
+export const copy = catalog('common');
+export const getMessages = (locale: Locale): Messages => resources[locale].common;
+export const translate = (key: TranslationKey, locale: Locale = 'tr'): string => resources[locale].common[key];
