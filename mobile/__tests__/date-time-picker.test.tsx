@@ -9,6 +9,12 @@ const originalOS = Platform.OS;
 beforeEach(() => { Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true }); jest.mocked(DateTimePickerAndroid.open).mockClear(); jest.mocked(DateTimePickerAndroid.dismiss).mockClear(); });
 afterEach(() => { Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true }); });
 const options = () => jest.mocked(DateTimePickerAndroid.open).mock.calls.at(-1)![0];
+it('date-only report control opens a calendar and commits local date fields without a time input', async () => {
+  const change = jest.fn(); await render(<EvoraDateTimePicker dateOnly label="Rapor başlangıcı" value={{ date: '2026-12-31', time: '12:00' }} onChange={change} />);
+  expect(screen.queryByRole('button', { name: c.chooseTime })).toBeNull();
+  await userEvent.press(screen.getByRole('button', { name: 'Rapor başlangıcı' })); expect(options().display).toBe('calendar');
+  await select(new Date(2027, 0, 1, 12)); expect(change).toHaveBeenLastCalledWith({ date: '2027-01-01', time: '12:00' });
+});
 async function select(value: Date) { await act(async () => { options().onValueChange?.({ nativeEvent: { timestamp: value.getTime(), utcOffset: -value.getTimezoneOffset() } }, value); }); }
 it('opens the native calendar, preserves the selected hour and uses readable labels', async () => {
   const change = jest.fn(); await render(<EvoraDateTimePicker value={{ date: '2026-01-31', time: '14:25' }} onChange={change} />);

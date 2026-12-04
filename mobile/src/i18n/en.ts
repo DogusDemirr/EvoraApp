@@ -5,7 +5,7 @@ export const en: CatalogShape<typeof tr> = {
     appName: 'EVORA', team: 'UNBUILT TEAM', demo: 'DEMO', demoCaption: 'This session only',
     demoNote: 'Sample data. Changes are not sent to the server and reset when the app restarts.',
     close: 'Close', back: 'Back', cancel: 'Cancel', continue: 'Continue', save: 'Apply to demo', add: 'Add', edit: 'Edit', delete: 'Delete', retry: 'Try again', done: 'Completed', pending: 'Pending',
-    today: 'Today', shopping: 'Shopping', tasks: 'Tasks', settings: 'Settings',
+    today: 'Today', shopping: 'Shopping', tasks: 'Tasks', settings: 'Settings', finance: 'Finance', more: 'More',
     welcomeTitle: 'Make room for\nlife together.', welcomeBody: 'Share the small tasks. Make more time for yourself and the people you love.',
     welcomeFeature1: 'One shared list. Fewer forgotten items.', welcomeFeature2: 'Shared tasks. Lighter days.', welcomeFeature3: 'On your own or together.',
     start: 'Create account', haveAccount: 'Sign in', welcomeFoot: 'One home. A little order, built together.', preview: 'Design preview',

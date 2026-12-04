@@ -27,7 +27,7 @@ beforeEach(() => { mockDestinations.length = 0; });
 
 it.each(['push', 'replace', 'navigate'] as const)('REGRESSION: logout ardından router.%s(/tasks) anonim ekranda sonlanır', async method => {
   mockDestinations.length = 0;
-  await authenticated(); const app = await renderRouter(appRoutes, { initialUrl: '/settings' });
+  await authenticated(); const app = await renderRouter(appRoutes, { initialUrl: '/more' });
   await userEvent.press(screen.getByRole('button', { name: a.logout }));
   await waitFor(() => expect(app.getPathname()).toBe('/sign-in'));
   expect(router.canGoBack()).toBe(false);

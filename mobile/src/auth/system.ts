@@ -14,14 +14,17 @@ export function createAuthSystem(options: { url: () => string | undefined; devel
   async function observed<T>(step: 'login' | 'me' | 'refresh', work: () => Promise<{ status: number; data: unknown }>, schema: z.ZodType<T>) {
     const attempt = flow.current(); let received = false; const started = Date.now();
     if (step === 'login') flow.emit('AUTH_REQUEST_SENT', {}, attempt);
+    if (step === 'me') flow.emit('AUTH_ME_STARTED', {}, attempt);
     try {
       const response = await work(); received = true; flow.emit(`${step}.http`, { status: response.status, outcome: 'ok' }, attempt);
       if (step !== 'refresh') flow.emit(step === 'login' ? 'AUTH_HTTP_RESULT' : 'ME_HTTP_RESULT', { status: response.status, durationMs: Date.now() - started, outcome: 'ok' }, attempt);
       const parsed = schema.safeParse(response.data); flow.emit(`${step}.response`, { outcome: parsed.success ? 'ok' : 'invalid' }, attempt);
       if (!parsed.success) throw new AuthError('response', 'Sunucu yanıtı doğrulanamadı. Lütfen yeniden deneyin.');
+      if (step !== 'refresh') flow.emit(step === 'login' ? 'AUTH_HTTP_COMPLETED' : 'AUTH_ME_COMPLETED', { status: response.status, durationMs: Date.now() - started, outcome: 'ok' }, attempt);
       return parsed.data;
     } catch (error) {
       const failure = safeError(error);
+      if (step !== 'refresh') flow.emit(step === 'login' ? 'AUTH_HTTP_FAILED' : 'AUTH_ME_FAILED', { status: failure.status, durationMs: Date.now() - started, outcome: received ? 'invalid' : failure.status ? 'failed' : 'network' }, attempt);
       if (!received) flow.emit(`${step}.http`, { status: failure.status, outcome: failure.status ? 'failed' : 'network' }, attempt);
       if (!received && step !== 'refresh') flow.emit(step === 'login' ? 'AUTH_HTTP_RESULT' : 'ME_HTTP_RESULT', { status: failure.status, durationMs: Date.now() - started, outcome: failure.status ? 'failed' : 'network' }, attempt);
       throw failure;

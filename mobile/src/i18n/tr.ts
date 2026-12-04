@@ -4,7 +4,7 @@ export const common = {
   demoNote: 'Örnek veriler kullanılır. İşlemler sunucuya gönderilmez ve uygulama yeniden başladığında sıfırlanır.',
   close: 'Kapat', back: 'Geri', cancel: 'Vazgeç', continue: 'Devam et', save: 'Demoda uygula',
   add: 'Ekle', edit: 'Düzenle', delete: 'Sil', retry: 'Yeniden dene', done: 'Tamamlandı', pending: 'Yapılacak',
-  today: 'Bugün', shopping: 'Alışveriş', tasks: 'Görevler', settings: 'Ayarlar',
+  today: 'Bugün', shopping: 'Alışveriş', tasks: 'Görevler', settings: 'Ayarlar', finance: 'Finans', more: 'Diğer',
   welcomeTitle: 'Ev hayatına\nbirlikte yer aç.', welcomeBody: 'Küçük işleri paylaş. Sevdiklerine ve kendine daha çok zaman bırak.',
   welcomeFeature1: 'Aynı liste, daha az unutulan.', welcomeFeature2: 'Paylaşılan işler, daha hafif günler.', welcomeFeature3: 'Tek başına da, birlikte de.',
   start: 'Hesap oluştur', haveAccount: 'Giriş yap', welcomeFoot: 'Bir ev. Birlikte kurulan küçük bir düzen.', preview: 'Tasarım önizlemesi',

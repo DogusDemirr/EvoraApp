@@ -25,7 +25,7 @@ export function AuthNavigator() {
       <Stack.Screen name="index" /><Stack.Screen name="sign-in" /><Stack.Screen name="sign-up" /><Stack.Screen name="forgot-password" /><Stack.Screen name="reset-password" />
     </Stack.Protected>
     <Stack.Protected guard={authenticated} redirectTo={blocking ? '/session' : '/sign-in'}>
-      <Stack.Screen name="(tabs)" /><Stack.Screen name="household-setup" /><Stack.Screen name="households" /><Stack.Screen name="list/[id]" /><Stack.Screen name="task/edit" /><Stack.Screen name="household" /><Stack.Screen name="notifications" /><Stack.Screen name="design-states" /><Stack.Screen name="finance-reports" />
+      <Stack.Screen name="(tabs)" /><Stack.Screen name="settings" /><Stack.Screen name="household-setup" /><Stack.Screen name="households" /><Stack.Screen name="list/[id]" /><Stack.Screen name="task/edit" /><Stack.Screen name="household" /><Stack.Screen name="notifications" /><Stack.Screen name="design-states" /><Stack.Screen name="finance-reports" />
     </Stack.Protected>
     <Stack.Screen name="invite" />
     <Stack.Screen name="legal/kvkk" /><Stack.Screen name="legal/privacy" />

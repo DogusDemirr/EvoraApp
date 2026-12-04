@@ -24,7 +24,7 @@ describe('Gerçek auth sınırı ve parola ekranları', () => {
     await waitFor(() => expect(app.getPathname()).toBe('/today')); expect(screen.queryByLabelText(c.password)).toBeNull();
   });
   it('çıkış korumalı geçmişi kaldırır ve yeniden deep link erişimini engeller', async () => {
-    await authenticated(); const app = await renderRouter(appRoutes, { initialUrl: '/settings' });
+    await authenticated(); const app = await renderRouter(appRoutes, { initialUrl: '/more' });
     await userEvent.press(screen.getByRole('button', { name: a.logout })); await waitFor(() => expect(app.getPathname()).toBe('/sign-in'));
     expect(router.canGoBack()).toBe(false); expect(screen.queryByText(c.taskTitle)).toBeNull();
   });

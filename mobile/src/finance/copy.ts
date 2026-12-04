@@ -1,5 +1,9 @@
 import { currentLocale } from '../i18n/runtime';
 export const financeTr = {
+  distribution: 'Brüt gider dağılımı', noDistribution: 'Gösterilecek pozitif brüt gider yok.',
+  distributionNote: 'Dilimler brüt gider paylarını gösterir. İadeler net tutarlarda ayrıca düşülür.',
+  spaceNotReady: 'Finans alanı hazır değil',
+  shoppingNote: 'Alışveriş listesine ürün eklemek finans gideri oluşturmaz. Raporlar, yapılandırılmış finans alanına kaydedilen gelir ve giderlerden hazırlanır.',
   title: 'Finans raporları', subtitle: 'Kayıtlı hareketlerinize açık bir bakış.', personal: 'Kişisel', shared: 'Ortak', scope: 'Finans alanı',
   range: 'Tarih aralığı', from: 'Başlangıç · YYYY-MM-DD', to: 'Bitiş (hariç) · YYYY-MM-DD', apply: 'Raporu göster', month: 'Bu ay', year: 'Son 12 ay',
   invalidRange: 'Geçerli ve en fazla 36 aylık bir tarih aralığı seçin.', currency: 'Alan para birimi', currencyNote: 'Kur dönüşümü yapılmaz. Her rapor yalnız seçili alanın para birimindedir.',
@@ -13,8 +17,14 @@ export const financeTr = {
   limit: 'Bütçe', spent: 'Net harcama', remaining: 'Kalan', over: 'Aşım', percentage: 'Kullanım', undefined: 'Tanımsız', partial: 'Kısmi dönem · bütçe orantılanmadı; yüzde hesaplanmaz.',
   general: 'Genel bütçe', planned: 'Planlanan; gerçekleşmiş gider değildir.', pendingTotal: 'Bekleyen toplam', previous: 'Önceki sayfa', next: 'Sonraki sayfa',
   asOf: 'Rapor zamanı', emptyAction: 'Yeniden dene', table: 'Exact tutarlar', readOnly: 'Salt okunur rapor',
+  spaceMissing: 'Seçili finans alanı henüz yapılandırılmamış veya erişiminiz yok. Rapor için erişebildiğiniz, yapılandırılmış bir alan seçin. Bu ekran finans alanını otomatik oluşturmaz.',
 };
 const financeEn: Record<keyof typeof financeTr, string> = {
+  distribution: 'Gross expense breakdown', noDistribution: 'No positive gross expenses to display.',
+  distributionNote: 'Slices show shares of gross expenses. Refunds are deducted separately in net amounts.',
+  spaceNotReady: 'Finance space is not ready',
+  shoppingNote: 'Adding a shopping item does not create a financial expense. Reports use income and expenses recorded in a configured finance space.',
+  spaceMissing: 'The selected finance space has not been configured or is unavailable to you. Choose an accessible, configured space to view reports. This screen does not create finance spaces automatically.',
   title: 'Finance reports', subtitle: 'A clear view of your recorded activity.', personal: 'Personal', shared: 'Shared', scope: 'Finance space',
   range: 'Date range', from: 'From · YYYY-MM-DD', to: 'To (exclusive) · YYYY-MM-DD', apply: 'Show report', month: 'This month', year: 'Last 12 months',
   invalidRange: 'Choose a valid date range of at most 36 months.', currency: 'Space currency', currencyNote: 'No currency conversion. Each report uses only the selected space currency.',

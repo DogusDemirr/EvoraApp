@@ -22,6 +22,7 @@
     "react-native": "0.88.1",
     "react-native-safe-area-context": "5.11.1",
     "react-native-screens": "4.30.1",
+    "react-native-svg": "15.16.0",
     "zod": "4.6.7",
     "zustand": "5.1.0"
   },
@@ -43,7 +44,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "test": "jest --runInBand",
-    "test:auth-regression": "jest --runInBand --ci --detectOpenHandles --testTimeout=15000 --runTestsByPath __tests__/auth-liveness.test.ts __tests__/auth-remount-p0.test.tsx __tests__/auth-stability-integration.test.tsx __tests__/login-flow-regression.test.tsx __tests__/login-layout-regression.test.tsx __tests__/auth-session.test.ts __tests__/auth-http.test.ts __tests__/auth-redirect-regression.test.tsx __tests__/auth-navigation.test.tsx __tests__/shopping-cache.test.tsx"
+    "test:auth-regression": "jest --runInBand --ci --detectOpenHandles --testTimeout=15000 --runTestsByPath __tests__/auth-liveness.test.ts __tests__/auth-remount-p0.test.tsx __tests__/auth-stability-integration.test.tsx __tests__/login-flow-regression.test.tsx __tests__/login-layout-regression.test.tsx __tests__/auth-session.test.ts __tests__/auth-http.test.ts __tests__/auth-redirect-regression.test.tsx __tests__/auth-navigation.test.tsx __tests__/shopping-cache.test.tsx __tests__/p0-auth-incident-3.test.tsx"
   },
   "private": true,
   "engines": {

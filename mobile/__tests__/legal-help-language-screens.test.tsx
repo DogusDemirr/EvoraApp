@@ -31,24 +31,25 @@ it.each(['tr', 'en'] as const)('%s legal documents are separate drafts with matc
   }
 });
 it('usage guide is optional, supports next/back/close and changes language without losing its step or session', async () => {
-  const app = await renderReadyRouter(appRoutes, { initialUrl: '/settings' }); expect(screen.queryByLabelText(u.step(1, 8))).toBeNull();
+  const app = await renderReadyRouter(appRoutes, { initialUrl: '/today' });
+  await userEvent.press(screen.getByTestId('tab-more')); expect(screen.queryByLabelText(u.step(1, 8))).toBeNull();
   const epoch = testSystem.session.epoch(); const household = useHouseholdStore.getState().activeId;
-  await userEvent.press(screen.getByRole('button', { name: u.guide })); expect(screen.getByRole('button', { name: u.previous })).toBeDisabled();
+  await userEvent.press(screen.getByRole('button', { name: u.guide })); expect(screen.getAllByRole('button', { name: u.previous }).at(-1)!).toBeDisabled();
   await userEvent.press(screen.getByRole('button', { name: u.next })); await userEvent.press(screen.getByRole('button', { name: u.next }));
   expect(screen.getByLabelText(u.step(3, 8))).toBeOnTheScreen();
   await act(async () => { await setLanguagePreference('en'); }); expect(screen.getByLabelText('Step 3 of 8')).toBeOnTheScreen();
   expect(screen.getByRole('header', { name: 'How to Use EVORA' })).toBeOnTheScreen();
-  await userEvent.press(screen.getByRole('button', { name: u.previous })); expect(screen.getByLabelText('Step 2 of 8')).toBeOnTheScreen();
+  await userEvent.press(screen.getAllByRole('button', { name: u.previous }).at(-1)!); expect(screen.getByLabelText('Step 2 of 8')).toBeOnTheScreen();
   await userEvent.press(screen.getByRole('button', { name: u.close })); expect(screen.queryByLabelText('Step 2 of 8')).toBeNull();
-  expect(testSystem.session.epoch()).toBe(epoch); expect(useHouseholdStore.getState().activeId).toBe(household); expect(app.getPathname()).toBe('/settings');
+  expect(testSystem.session.epoch()).toBe(epoch); expect(useHouseholdStore.getState().activeId).toBe(household); expect(app.getPathname()).toBe('/more');
 });
 it('guide Android back callback closes only the guide', async () => {
-  const app = await renderReadyRouter(appRoutes, { initialUrl: '/settings' }); await userEvent.press(screen.getByRole('button', { name: u.guide }));
+  const app = await renderReadyRouter(appRoutes, { initialUrl: '/more' }); await userEvent.press(screen.getByRole('button', { name: u.guide }));
   let modal = screen.getByRole('header', { name: u.guide }).parent;
   while (modal && typeof modal.props.onRequestClose !== 'function') modal = modal.parent;
   expect(modal).not.toBeNull();
   await fireEvent(modal!, 'requestClose');
-  expect(screen.queryByLabelText(u.step(1, 8))).toBeNull(); expect(app.getPathname()).toBe('/settings');
+  expect(screen.queryByLabelText(u.step(1, 8))).toBeNull(); expect(app.getPathname()).toBe('/more');
 });
 it('language switch preserves a live task form draft, auth epoch, active household and network isolation', async () => {
   await renderReadyRouter(appRoutes, { initialUrl: `/task/edit?id=${taskId}` });
@@ -75,9 +76,12 @@ it.each(['/today', '/shopping', '/tasks', '/household', '/settings', '/notificat
 it.each(['/today', '/shopping', '/tasks', '/household', '/settings', '/notifications', `/task/edit?id=${taskId}`])('English %s uses English navigation, controls and errors while preserving user-authored content', async route => {
   jest.mocked(SecureStore.getItemAsync).mockResolvedValue('en'); await setLanguagePreference('en'); tasks[0].title = 'Ayarlar';
   await renderReadyRouter(appRoutes, { initialUrl: route });
-  if (['/today', '/shopping', '/tasks', '/settings'].includes(route)) expect(screen.getByLabelText('Settings')).toBeOnTheScreen();
+  if (['/today', '/shopping', '/tasks'].includes(route)) expect(screen.getByTestId('tab-more')).toHaveProp('accessibilityLabel', 'More');
+  else if (route === '/settings') expect(screen.getByRole('header', { name: resources.en.common.profile })).toBeOnTheScreen();
   else expect(screen.getByRole('header', { name: route === '/household' ? resources.en.households.title : route === '/notifications' ? resources.en.common.notifications : resources.en.tasks.details })).toBeOnTheScreen();
   if (route === '/tasks' || route.startsWith('/task/edit')) expect(await screen.findByText('Ayarlar')).toBeOnTheScreen();
-  if (route === '/settings') expect(screen.getByRole('button', { name: 'How to Use EVORA' })).toBeOnTheScreen();
+  if (route === '/settings') {
+    for (const name of [u.guide, u.kvkk, u.privacy]) expect(screen.queryByRole('button', { name })).toBeNull();
+  }
   if (route === '/notifications') expect(screen.getByText('Coming soon')).toBeOnTheScreen();
 });

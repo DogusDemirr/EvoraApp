@@ -7,7 +7,9 @@ import Tabs, { unstable_settings as tabsSettings } from '../src/app/(tabs)/_layo
 import Today from '../src/app/(tabs)/today';
 import Shopping from '../src/app/(tabs)/shopping';
 import Tasks from '../src/app/(tabs)/tasks';
-import Settings from '../src/app/(tabs)/settings';
+import Settings from '../src/app/settings';
+import Finance from '../src/app/(tabs)/finance';
+import More from '../src/app/(tabs)/more';
 import List from '../src/app/list/[id]';
 import Task from '../src/app/task/edit';
 import Household from '../src/app/household';
@@ -43,7 +45,7 @@ export async function renderReadyRouter(...args: Parameters<typeof renderRouter>
 export const appRoutes = {
   _layout: RootLayout, index: Onboarding, 'sign-in': SignIn, 'sign-up': SignUp,
   'household-setup': Setup, '(tabs)/_layout': { default: Tabs, unstable_settings: tabsSettings }, '(tabs)/today': Today,
-  '(tabs)/shopping': Shopping, '(tabs)/tasks': Tasks, '(tabs)/settings': Settings,
+  '(tabs)/shopping': Shopping, '(tabs)/tasks': Tasks, settings: Settings, '(tabs)/finance': Finance, '(tabs)/more': More,
   'list/[id]': List, 'task/edit': Task, household: Household, notifications: Notifications,
   'design-states': States, '+not-found': NotFound,
   'forgot-password': Forgot, 'reset-password': Reset,

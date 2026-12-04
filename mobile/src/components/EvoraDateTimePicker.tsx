@@ -8,7 +8,7 @@ import { taskCopy } from '../tasks/copy';
 import { localFields, localToUtc } from '../tasks/dates';
 export type DateTimeFields = { date: string; time: string };
 type Mode = 'date' | 'time';
-export function EvoraDateTimePicker({ value, onChange, error, disabled = false }: { value: DateTimeFields; onChange: (value: DateTimeFields) => void; error?: string; disabled?: boolean }) {
+export function EvoraDateTimePicker({ value, onChange, error, disabled = false, dateOnly = false, label }: { value: DateTimeFields; onChange: (value: DateTimeFields) => void; error?: string; disabled?: boolean; dateOnly?: boolean; label?: string }) {
   const locale = useLocale(); const { dark, colors } = useAppTheme();
   const [mode, setMode] = useState<Mode | null>(null); const [candidate, setCandidate] = useState(new Date()); const [failure, setFailure] = useState(false);
   const active = useRef<Mode | null>(null); const mounted = useRef(true); const generation = useRef(0);
@@ -48,8 +48,8 @@ export function EvoraDateTimePicker({ value, onChange, error, disabled = false }
   const dateLabel = value.date ? new Date(value.date + 'T12:00:00').toLocaleDateString(localeTag(), { year: 'numeric', month: 'long', day: 'numeric' }) : c.notSelected;
   const timeLabel = value.time ? new Date(`2020-01-15T${value.time}:00`).toLocaleTimeString(localeTag(), { hour: '2-digit', minute: '2-digit' }) : c.notSelected;
   return <View style={{ gap: 12 }}>
-    <EvoraText variant="label">{c.date}</EvoraText><EvoraButton label={dateLabel} accessibilityLabel={c.chooseDate} disabled={disabled || !!mode} variant="secondary" icon="calendar" onPress={() => open('date')} />
-    <EvoraText variant="label">{c.time}</EvoraText><EvoraButton label={timeLabel} accessibilityLabel={c.chooseTime} disabled={disabled || !!mode} variant="secondary" onPress={() => open('time')} />
+    <EvoraText variant="label">{label ?? c.date}</EvoraText><EvoraButton label={dateLabel} accessibilityLabel={label ?? c.chooseDate} disabled={disabled || !!mode} variant="secondary" icon="calendar" onPress={() => open('date')} />
+    {!dateOnly ? <><EvoraText variant="label">{c.time}</EvoraText><EvoraButton label={timeLabel} accessibilityLabel={c.chooseTime} disabled={disabled || !!mode} variant="secondary" onPress={() => open('time')} /></> : null}
     {value.date || value.time ? <EvoraButton label={c.clear} disabled={disabled} variant="ghost" onPress={() => { dismiss(); setFailure(false); onChange({ date: '', time: '' }); }} /> : null}
     {error || failure ? <EvoraText accessibilityRole="alert">{error ? uiMessage(error) : Platform.OS === 'web' ? c.pickerUnavailable : taskCopy.dateError}</EvoraText> : null}
     <EvoraText muted variant="caption">{c.nativeLocale}</EvoraText>

@@ -32,7 +32,7 @@ it('logout eski adı gizli ekranlarda da temizler; ikinci hesap kendi adını g�
   const me = jest.spyOn(testSystem.api, 'me').mockResolvedValue({ ...testUser, displayName: 'Doğuş Yılmaz' });
   await authenticated(); const app = await renderRouter(appRoutes, { initialUrl: '/today' });
   const oldGreeting = getGreeting(new Date(), 'Doğuş'); expect(screen.getByRole('header', { name: oldGreeting })).toBeOnTheScreen();
-  await act(async () => router.navigate('/settings'));
+  await act(async () => router.navigate('/more'));
   await userEvent.press(screen.getByRole('button', { name: a.logout })); await waitFor(() => expect(app.getPathname()).toBe('/sign-in'));
   expect(screen.queryByRole('header', { name: oldGreeting, includeHiddenElements: true })).toBeNull();
   const other = { id: '06cf677e-a356-4d3e-b3e4-60510a8127b1', email: 'second@example.test', displayName: 'İpek Şen' };

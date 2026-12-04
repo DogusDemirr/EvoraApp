@@ -5,6 +5,7 @@ import { authenticated, anonymous } from './auth-fixture';
 import { act, screen, waitFor } from 'expo-router/testing-library';
 import { fireEvent, userEvent } from '@testing-library/react-native';
 import { appRoutes } from './router-fixture';
+import { router } from 'expo-router';
 import { useDemoStore } from '../src/demo/store';
 import { usePreferences } from '../src/state/preferences';
 import { copy as c } from '../src/i18n';
@@ -24,7 +25,7 @@ beforeEach(async () => {
 });
 
 describe('Gerçek Expo Router demo akışları', () => {
-  it('karşılamadan davetsiz tek kişilik haneye ve dört ana sekmeye geçer', async () => {
+  it('karşılamadan davetsiz tek kişilik haneye ve beş ana sekmeye geçer', async () => {
     await anonymous();
     const app = await renderRouter(appRoutes, { initialUrl: '/' });
     await userEvent.press(screen.getByRole('button', { name: c.start }));
@@ -39,7 +40,7 @@ describe('Gerçek Expo Router demo akışları', () => {
     await fireEvent.changeText(screen.getByLabelText(c.password), 'only-demo-123');
     await userEvent.press(screen.getByRole('button', { name: a.login }));
     await waitFor(() => expect(app.getPathname()).toBe('/today'));
-    await userEvent.press(screen.getByLabelText(c.settings));
+    await userEvent.press(screen.getByTestId('tab-more'));
     await userEvent.press(screen.getByRole('button', { name: c.household }));
     await userEvent.press(await screen.findByRole('button', { name: h.create + ' / ' + h.join }));
     await fireEvent.changeText(screen.getByLabelText(c.householdName), 'Sakin ev');
@@ -47,8 +48,8 @@ describe('Gerçek Expo Router demo akışları', () => {
     await userEvent.press(await screen.findByRole('button', { name: h.continue }));
     await waitFor(() => expect(app.getPathname()).toBe('/today'));
     expect(useDemoStore.getState().members).toHaveLength(3); // DEMO members are independent of the real solo household.
-    for (const [label, route] of [[c.shopping, '/shopping'], [c.tasks, '/tasks'], [c.settings, '/settings'], [c.today, '/today']]) {
-      await userEvent.press(screen.getByLabelText(label));
+    for (const [tab, route] of [['shopping', '/shopping'], ['tasks', '/tasks'], ['finance', '/finance'], ['more', '/more'], ['today', '/today']]) {
+      await userEvent.press(screen.getByTestId(`tab-${tab}`));
       await waitFor(() => expect(app.getPathname()).toBe(route));
     }
   });
@@ -159,12 +160,13 @@ describe('Gerçek Expo Router demo akışları', () => {
     await userEvent.press(screen.getByRole('button', { name: c.start }));
     expect(await screen.findByText(c.passwordMatch)).toBeOnTheScreen();
   });
-  it('ayarlar koyu tema ve isteğe bağlı rehber sunar; demo sıfırlama gerçek akışa karışmaz', async () => {
+  it('ayarlar koyu tema, Diğer isteğe bağlı rehber sunar; demo sıfırlama gerçek akışa karışmaz', async () => {
     await act(async () => useDemoStore.getState().addList('Demo geçici liste'));
     await renderRouter(appRoutes, { initialUrl: '/settings' });
     await userEvent.press(screen.getByRole('radio', { name: c.darkTheme }));
     expect(usePreferences.getState().theme).toBe('dark');
     expect(screen.queryByText(c.resetDemo)).toBeNull(); expect(screen.queryByText('Demo geçici liste')).toBeNull();
+    await act(async () => router.navigate('/more'));
     await userEvent.press(screen.getByRole('button', { name: uxCopy.guide }));
     expect(screen.getByLabelText(uxCopy.step(1, 8))).toBeOnTheScreen();
     await userEvent.press(screen.getByRole('button', { name: uxCopy.close }));

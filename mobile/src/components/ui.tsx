@@ -11,13 +11,14 @@ export function EvoraText({ variant = 'body', muted = false, style, ...props }: 
   return <Text {...props} children={props.accessibilityRole === 'alert' && typeof props.children === 'string' ? uiMessage(props.children) : props.children} style={[typography[variant], { color: muted ? colors.secondary : colors.text }, style]} />;
 }
 
-export type IconName = 'home' | 'bag' | 'check' | 'settings' | 'arrow' | 'plus' | 'back' | 'close' | 'bell' | 'people' | 'calendar' | 'leaf';
+export type IconName = 'home' | 'bag' | 'check' | 'settings' | 'arrow' | 'plus' | 'back' | 'close' | 'bell' | 'people' | 'calendar' | 'leaf' | 'chart';
 export function Icon({ name, color, size = 24 }: { name: IconName; color?: ColorValue; size?: number }) {
   useLocale();
   const { colors } = useAppTheme();
   const ink = color ?? colors.accent;
   const line = { position: 'absolute' as const, borderColor: ink, borderWidth: 1.7 };
   const shapes: Partial<Record<IconName, ViewStyle[]>> = {
+    chart: [{ width: 4, height: 8, bottom: 2, left: 2, borderRadius: 1 }, { width: 4, height: 14, bottom: 2, left: 10, borderRadius: 1 }, { width: 4, height: 20, bottom: 2, left: 18, borderRadius: 1 }],
     home: [{ width: 14, height: 14, top: 7, left: 5, borderRadius: 3 }, { width: 12, height: 12, top: 3, left: 6, transform: [{ rotate: '45deg' }], borderRightWidth: 0, borderBottomWidth: 0 }, { width: 4, height: 7, bottom: 3, left: 10, borderBottomWidth: 0 }],
     bag: [{ width: 16, height: 15, top: 7, left: 4, borderRadius: 4 }, { width: 8, height: 8, top: 2, left: 8, borderRadius: 4 }],
     calendar: [{ width: 18, height: 17, top: 5, left: 3, borderRadius: 4 }, { width: 16, height: 1, top: 10, left: 4, borderBottomWidth: 0 }, { height: 5, top: 2, left: 8 }, { height: 5, top: 2, left: 16 }],

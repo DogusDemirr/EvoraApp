@@ -7,7 +7,9 @@ import { AuthError } from './errors';
 export function useLogin() {
   // No credentials, tokens, or closures containing them in mutation variables/cache.
   const action = useRef<(() => Promise<void>) | null>(null);
-  const mutation = useMutation({ mutationFn: async () => { await action.current?.(); }, retry: false, gcTime: 0 });
+  // Interactive credentials must not wait in Query's offline mutation queue.
+  // Let the existing HTTP transport report failure; reconnect never replays login.
+  const mutation = useMutation({ mutationFn: async () => { await action.current?.(); }, networkMode: 'always', retry: false, gcTime: 0 });
   return { reset: mutation.reset, async mutateAsync(work: () => Promise<void>) {
     if (action.current) throw new AuthError('busy', 'Devam eden işlem tamamlanana kadar bekleyin.');
     action.current = work;
