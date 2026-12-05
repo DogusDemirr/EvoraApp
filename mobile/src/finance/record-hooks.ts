@@ -28,13 +28,13 @@ export function useFinanceAction(ctx: FinanceContext, resource: string) {
       (!spaceId || selectedSpace?.id === spaceId && selectedSpace.currencyCode === currency) &&
       (!household || !!client.getQueryData<Household[]>(JSON.parse(householdKey))?.some(h => h.id === household));
   }, [client, user, epoch, household, householdKey, spaceKey, spaceId, currency]);
-  async function run<T>(work: () => Promise<T>, success: (value: T) => void) {
+  async function run<T>(work: () => Promise<T>, success: (value: T) => void, invalidate = true) {
     if (state.keys.has(key) || !current()) return;
     state.keys.add(key); state.listeners.forEach(fn => fn()); if (mounted.current) setError(null);
     try {
       const result = await work();
       if (current()) {
-        void client.invalidateQueries({ queryKey: ctx.prefix, predicate: q => !q.queryKey.includes('space') && !q.queryKey.includes('draft') && !q.queryKey.includes('attempt') });
+        if (invalidate) void client.invalidateQueries({ queryKey: ctx.prefix, predicate: q => !q.queryKey.includes('space') && !q.queryKey.includes('draft') && !q.queryKey.includes('attempt') });
         if (mounted.current) success(result);
       }
     } catch (e) {

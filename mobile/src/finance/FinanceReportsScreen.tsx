@@ -14,6 +14,8 @@ import type { Overview } from './types';
 import { FinanceWorkbench } from './FinanceWorkbench';
 import { FinanceSetup } from './FinanceSetup';
 import { recordCopy } from './record-copy';
+import { BudgetPanel } from './BudgetPanel';
+import { BudgetProgress } from './BudgetProgress';
 
 export function FinanceReportsScreen({ back = true }: { back?: boolean }) {
   const locale = useLocale(); const c = financeCopy(); const [range, setRange] = useState(() => calendarRange()); const [draft, setDraft] = useState(range); const [invalid, setInvalid] = useState(false); const [page, setPage] = useState(1);
@@ -44,6 +46,7 @@ export function FinanceReportsScreen({ back = true }: { back?: boolean }) {
       <EvoraButton label={c.apply} disabled={!ctx.available || !ctx.space.data || ctx.space.isError} loading={ctx.space.isFetching || ctx.report.isFetching} onPress={apply} />
     </EvoraCard>
     {ctx.scope && ctx.space.data && !ctx.space.isError && !ctx.space.isFetching ? <FinanceWorkbench key={JSON.stringify([...ctx.prefix, ctx.space.data.id, ctx.space.data.currencyCode])} ctx={ctx} range={range} /> : null}
+    {ctx.scope && ctx.space.data && !ctx.space.isError && !ctx.space.isFetching ? <BudgetPanel key={JSON.stringify([...ctx.prefix, ctx.space.data.id, ctx.space.data.currencyCode, 'budgets'])} ctx={ctx} /> : null}
     {!ctx.available ? <EvoraText accessibilityRole="alert">{c.scopeMissing}</EvoraText> : failure ? <EvoraErrorState title={missingSpace ? c.spaceNotReady : undefined} description={missingSpace ? c.shoppingNote : message} onRetry={ctx.refresh} /> : !data ? <EvoraLoading label={c.loading} /> : <ReportBody data={data} locale={locale} page={page} setPage={setPage} />}
   </Page>;
 }
@@ -56,8 +59,7 @@ export function ReportBody({ data: r, locale, page, setPage }: { data: Overview;
     </EvoraCard>
     <EvoraCard><EvoraText variant="heading">{c.trend}</EvoraText>{r.monthlyTrend.map(x => <View key={x.month} accessible accessibilityLabel={`${x.month.slice(0, 7)}: ${c.net} ${money(x.totals.netExpenses)}`} style={{ gap: 4 }}><EvoraText variant="label">{x.month.slice(0, 7)}</EvoraText><EvoraText>{c.net} {money(x.totals.netExpenses)} · {c.income} {money(x.totals.income)} · {c.refunds} {money(x.totals.refunds)}</EvoraText></View>)}</EvoraCard>
     <EvoraCard><EvoraText variant="heading">{c.budgets}</EvoraText>{!r.budgetComparison.length ? <EvoraText muted>{c.noBudgets}</EvoraText> : r.budgetComparison.map(b => <View key={b.id} style={{ gap: 8 }}>
-      <EvoraText variant="label">{b.categoryId === null ? c.general : categoryName(b.categoryCode!, b.categoryName)} · {b.periodStart.slice(0, 7)}</EvoraText>{rows([[c.limit, b.amount], [c.spent, b.spent], [c.remaining, b.remaining], [c.over, b.overBudget]])}
-      <EvoraText>{c.percentage}: {b.percentage === null ? c.undefined : `${locale === 'tr' ? b.percentage.replace('.', ',') : b.percentage}%`}</EvoraText>{b.isPartialPeriod ? <EvoraText muted>{c.partial}</EvoraText> : null}
+      <BudgetProgress value={b} currency={r.meta.currencyCode} />
     </View>)}</EvoraCard>
     <EvoraCard><EvoraText variant="heading">{c.upcoming}</EvoraText><EvoraText muted>{c.planned}</EvoraText>{rows([[c.pendingTotal, r.upcomingPayments.pendingAmount]])}
       {!r.upcomingPayments.payments.totalCount ? <EvoraText muted>{c.noPayments}</EvoraText> : r.upcomingPayments.payments.items.map(p => <View key={p.id} style={{ gap: 4 }}><EvoraText variant="label">{p.description ?? categoryName(p.categoryCode, p.categoryName)}</EvoraText><EvoraText>{p.dueOn} · {money(p.amount)}</EvoraText></View>)}
