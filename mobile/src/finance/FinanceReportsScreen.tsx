@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import { Page } from '../components/Page';
 import { ChoiceChips } from '../components/ChoiceChips';
 import { EvoraBadge, EvoraButton, EvoraCard, EvoraErrorState, EvoraLoading, EvoraText, styles } from '../components/ui';
@@ -11,6 +11,9 @@ import { calendarRange, exactMoney, rangeValid } from './format';
 import { useFinanceReports } from './hooks';
 import { ReportChart } from './ReportChart';
 import type { Overview } from './types';
+import { FinanceWorkbench } from './FinanceWorkbench';
+import { FinanceSetup } from './FinanceSetup';
+import { recordCopy } from './record-copy';
 
 export function FinanceReportsScreen({ back = true }: { back?: boolean }) {
   const locale = useLocale(); const c = financeCopy(); const [range, setRange] = useState(() => calendarRange()); const [draft, setDraft] = useState(range); const [invalid, setInvalid] = useState(false); const [page, setPage] = useState(1);
@@ -25,13 +28,14 @@ export function FinanceReportsScreen({ back = true }: { back?: boolean }) {
     if (page === 1 && draft.fromDate === range.fromDate && draft.toDateExclusive === range.toDateExclusive) ctx.refresh();
     else { setRange({ ...draft }); setPage(1); }
   }
-  return <Page title={c.title} subtitle={c.subtitle} back={back} mode="app" right={<EvoraButton label={c.refresh} onPress={ctx.refresh} variant="ghost" />}>
-    <EvoraBadge label={c.readOnly} tone="muted" />
+  return <Page title={c.title} subtitle={c.subtitle} back={back} mode="app" refreshControl={<RefreshControl refreshing={ctx.space.isFetching || ctx.report.isFetching} onRefresh={ctx.refresh} />} right={<EvoraButton label={c.refresh} onPress={ctx.refresh} variant="ghost" />}>
     <EvoraCard><EvoraText variant="heading">{c.scope}</EvoraText><ChoiceChips label={c.scope} value={ctx.house ?? 'personal'} onChange={id => { ctx.select(id === 'personal' ? null : id); setPage(1); }} options={[
       { value: 'personal', label: c.personal }, ...(ctx.houses.data ?? []).map(h => ({ value: h.id, label: `${c.shared} · ${h.name}` }))]} />
       {ctx.houses.isError ? <EvoraErrorState description={c.scopeMissing} onRetry={() => { void ctx.houses.refetch(); }} /> : null}
       {ctx.space.data && !ctx.space.isError && !ctx.space.isFetching ? <><EvoraText variant="label">{c.currency}</EvoraText><EvoraBadge label={ctx.space.data.currencyCode} /><EvoraText muted variant="caption">{c.currencyNote}</EvoraText></> : null}
     </EvoraCard>
+    {ctx.preferenceFailed ? <EvoraText accessibilityRole="alert">{recordCopy().selectionWarning}</EvoraText> : null}
+    {missingSpace && ctx.scope ? <FinanceSetup key={JSON.stringify(ctx.prefix)} ctx={ctx} /> : null}
     <EvoraCard><EvoraText variant="heading">{c.range}</EvoraText><View style={styles.wrap}><EvoraButton label={c.month} variant="ghost" onPress={() => preset(1)} /><EvoraButton label={c.year} variant="ghost" onPress={() => preset(12)} /></View>
       <EvoraDateTimePicker dateOnly label={c.from} value={{ date: draft.fromDate, time: '12:00' }} onChange={({ date }) => setDraft(x => ({ ...x, fromDate: date }))} />
       <EvoraDateTimePicker dateOnly label={c.to} value={{ date: draft.toDateExclusive, time: '12:00' }} onChange={({ date }) => setDraft(x => ({ ...x, toDateExclusive: date }))} />
@@ -39,6 +43,7 @@ export function FinanceReportsScreen({ back = true }: { back?: boolean }) {
       {missingSpace ? <EvoraText accessibilityRole="alert">{c.spaceMissing}</EvoraText> : null}
       <EvoraButton label={c.apply} disabled={!ctx.available || !ctx.space.data || ctx.space.isError} loading={ctx.space.isFetching || ctx.report.isFetching} onPress={apply} />
     </EvoraCard>
+    {ctx.scope && ctx.space.data && !ctx.space.isError && !ctx.space.isFetching ? <FinanceWorkbench key={JSON.stringify([...ctx.prefix, ctx.space.data.id, ctx.space.data.currencyCode])} ctx={ctx} range={range} /> : null}
     {!ctx.available ? <EvoraText accessibilityRole="alert">{c.scopeMissing}</EvoraText> : failure ? <EvoraErrorState title={missingSpace ? c.spaceNotReady : undefined} description={missingSpace ? c.shoppingNote : message} onRetry={ctx.refresh} /> : !data ? <EvoraLoading label={c.loading} /> : <ReportBody data={data} locale={locale} page={page} setPage={setPage} />}
   </Page>;
 }

@@ -35,6 +35,14 @@
           ],
           "supportsRTL": false
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": false,
+          "photosPermission": "Choose a photo for your EVORA profile.",
+          "microphonePermission": false
+        }
       ]
     ],
     "scheme": "evora"

@@ -2,7 +2,8 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Page } from '../components/Page';
 import { ChoiceChips } from '../components/ChoiceChips';
-import { EvoraAvatar, EvoraBadge, EvoraCard, EvoraErrorState, EvoraListItem, EvoraText, styles } from '../components/ui';
+import { EvoraBadge, EvoraCard, EvoraErrorState, EvoraListItem, EvoraText, styles } from '../components/ui';
+import { ProfilePhoto } from '../avatar/ProfilePhoto';
 import { setLanguagePreference, usePreferences } from '../state/preferences';
 import { useLocale, uxCopy as u } from '../i18n/runtime';
 import { copy as c } from '../i18n';
@@ -15,7 +16,7 @@ export function SettingsScreen() {
   const theme = usePreferences(state => state.theme); const setTheme = usePreferences(state => state.setTheme); const languageError = usePreferences(state => state.languageError);
   return <Page mode="app" title={c.profile} subtitle={c.profileBody} back>
     <EvoraText variant="heading" accessibilityRole="header">{u.account}</EvoraText>
-    <EvoraCard><View style={styles.row}><EvoraAvatar name={user?.displayName ?? a.account} initials={user?.displayName.slice(0, 1) ?? '?'} size={64} /><View style={{ flex: 1, gap: 5 }}><EvoraText variant="label">{user?.displayName}</EvoraText><EvoraText muted>{user?.email}</EvoraText></View></View>
+    <EvoraCard><View style={styles.row}><ProfilePhoto /><View style={{ flex: 1, gap: 5 }}><EvoraText variant="label">{user?.displayName}</EvoraText><EvoraText muted>{user?.email}</EvoraText></View></View>
       <EvoraListItem title={c.household} icon="people" onPress={() => router.push('/household')} />
       <EvoraListItem title={financeCopy().title} icon="chart" onPress={() => router.navigate('/finance')} />
     </EvoraCard>

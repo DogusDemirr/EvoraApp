@@ -30,7 +30,7 @@ try
     var defined = db.Database.GetMigrations().ToArray();
     var applied = (await db.Database.GetAppliedMigrationsAsync()).ToArray();
     var pending = (await db.Database.GetPendingMigrationsAsync()).ToArray();
-    string[] reviewed = ["20261118131107_InitialAuth", "20261127112751_HouseholdManagement", "20261127134729_ShoppingLists", "20261130063735_HouseholdTasks", "20261202120143_FinanceCore", "20261202145157_FinanceSchedules"];
+    string[] reviewed = ["20261118131107_InitialAuth", "20261127112751_HouseholdManagement", "20261127134729_ShoppingLists", "20261130063735_HouseholdTasks", "20261202120143_FinanceCore", "20261202145157_FinanceSchedules", "20261205080756_UserProfileAvatar"];
     if (!defined.SequenceEqual(reviewed) || applied.Except(reviewed).Any() || !applied.SequenceEqual(reviewed.Take(applied.Length)))
         throw new InvalidOperationException("Only the explicitly reviewed migration chain is allowed.");
     if (db.Database.HasPendingModelChanges()) throw new InvalidOperationException("Model/snapshot mismatch must be reviewed before migration.");
@@ -55,7 +55,9 @@ try
                         ? "SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0 AND name IN ('HouseholdTasks','TaskCompletionHistory','FinanceSpaces','ExpenseCategories','Expenses','Incomes','Budgets','FinanceChanges','RecurringExpenses','PaymentReminders')"
                         : applied.Length == 4
                             ? "SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0 AND name IN ('FinanceSpaces','ExpenseCategories','Expenses','Incomes','Budgets','FinanceChanges','RecurringExpenses','PaymentReminders')"
-                            : "SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0 AND name IN ('RecurringExpenses','PaymentReminders')";
+                            : applied.Length == 5
+                                ? "SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0 AND name IN ('RecurringExpenses','PaymentReminders')"
+                                : "SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.Users') AND name IN ('AvatarKey','AvatarBytes','AvatarUpdatedAt')";
         if (Convert.ToInt32(await command.ExecuteScalarAsync()) != 0)
             throw new InvalidOperationException("Migration refused: untracked target tables exist. Review ownership/schema manually.");
         var includeHouseholds = applied.Length >= 2;

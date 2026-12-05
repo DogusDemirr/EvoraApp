@@ -1,5 +1,17 @@
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-localization', () => ({ getLocales: jest.fn(() => [{ languageCode: 'tr', languageTag: 'tr-TR' }]) }));
+jest.mock('expo-image-picker', () => ({
+  launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+  requestMediaLibraryPermissionsAsync: jest.fn(async () => ({ granted: true })),
+}));
+jest.mock('expo-file-system', () => {
+  const fixture = jest.requireActual('./__tests__/avatar-fixture');
+  return { Paths: { cache: { uri: 'file:///cache/' } }, File: class {
+    get size() { return fixture.avatarBehavior.fileSize; }
+    async arrayBuffer() { return fixture.avatarBehavior.fileBytes.slice().buffer; }
+    delete() { fixture.avatarBehavior.deleted++; }
+  } };
+});
 jest.mock('@react-native-community/datetimepicker', () => ({
   __esModule: true,
   default: (props: Record<string, unknown>) => require('react').createElement(require('react-native').View, { ...props, testID: 'native-ios-picker' }),

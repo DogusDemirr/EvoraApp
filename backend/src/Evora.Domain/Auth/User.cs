@@ -11,5 +11,8 @@ public sealed class User
     public DateTimeOffset CreatedAt { get; set; }
     public int FailedLoginCount { get; set; }
     public DateTimeOffset? LockoutUntil { get; set; }
+    public string? AvatarKey { get; set; }
+    public int? AvatarBytes { get; set; }
+    public DateTimeOffset? AvatarUpdatedAt { get; set; }
     public byte[] Version { get; set; } = [];
 }

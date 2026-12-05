@@ -36,6 +36,7 @@ internal sealed class SqlAuthApp : WebApplicationFactory<Program>
     private readonly ConcurrentBag<Guid> requests = [];
     private readonly ConcurrentBag<string> ownedEmails = [];
     public TestClock Clock { get; } = new();
+    public string AvatarRoot { get; } = Path.Combine(Path.GetTempPath(), "EVORA-avatar-tests", Guid.NewGuid().ToString("N"));
     public ConcurrentQueue<string> Logs { get; } = new();
     public AuthOptions Options { get; } = new()
     {
@@ -56,6 +57,7 @@ internal sealed class SqlAuthApp : WebApplicationFactory<Program>
         builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["ConnectionStrings:Evora"] = connection,
+            ["Avatars:StorageRoot"] = AvatarRoot,
             ["Auth:Issuer"] = Options.Issuer, ["Auth:Audience"] = Options.Audience, ["Auth:SigningKey"] = Options.SigningKey,
             ["Auth:DevelopmentResetKey"] = Options.DevelopmentResetKey,
             ["Auth:RegisterLimit"] = limit.ToString(System.Globalization.CultureInfo.InvariantCulture),
@@ -134,6 +136,9 @@ internal sealed class SqlAuthApp : WebApplicationFactory<Program>
             await db.Users.Where(user => ids.Contains(user.Id)).ExecuteDeleteAsync(CancellationToken.None);
         }
         await base.DisposeAsync();
+        var testRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "EVORA-avatar-tests")) + Path.DirectorySeparatorChar;
+        if (!Path.GetFullPath(AvatarRoot).StartsWith(testRoot, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Test avatar cleanup boundary mismatch.");
+        if (Directory.Exists(AvatarRoot)) Directory.Delete(AvatarRoot, recursive: true);
     }
     private sealed class TrackRequests(ConcurrentBag<Guid> requests) : DelegatingHandler
     {
